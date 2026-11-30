@@ -13,6 +13,7 @@ import model.Request;
 import model.RequestStatus;
 import model.Room;
 import model.Worker;
+import model.Manager;
 
 public class RequestController {
     private Hotel hotel;
@@ -71,5 +72,14 @@ public class RequestController {
 
     public void complete(Request request) {
         hotel.completeRequest(request);
+    }
+        public List<Worker> getAssignableWorkers() {
+        List<Worker> result = new ArrayList<>();
+        for (Worker worker : hotel.getWorkers()) {
+            if (!(worker instanceof Manager)) {
+                result.add(worker);
+            }
+        }
+        return result;
     }
 }
