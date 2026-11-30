@@ -9,6 +9,7 @@ public class Hotel {
     private List<Room> rooms = new ArrayList<>();
     private List<Worker> workers = new ArrayList<>();
     private List<Booking> bookings = new ArrayList<>();
+    private List<Request> requests = new ArrayList<>();
 
     public void addRoom(Room room) {
         rooms.add(room);
@@ -28,6 +29,10 @@ public class Hotel {
 
     public List<Booking> getBookings() {
         return Collections.unmodifiableList(bookings);
+    }
+
+    public List<Request> getRequests() {
+        return Collections.unmodifiableList(requests);
     }
 
     public boolean isRoomFree(Room room, LocalDate checkIn, LocalDate checkOut) {
@@ -58,5 +63,9 @@ public class Hotel {
         Booking booking = new Booking(guest, room, checkIn, checkOut);
         bookings.add(booking);
         return booking;
+    }
+
+    public void addRequest(Request request) {
+        requests.add(request);
     }
 }
