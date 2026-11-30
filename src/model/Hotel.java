@@ -1,6 +1,7 @@
 package model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -10,6 +11,25 @@ public class Hotel {
     private List<Worker> workers = new ArrayList<>();
     private List<Booking> bookings = new ArrayList<>();
     private List<Request> requests = new ArrayList<>();
+    private List<HotelObserver> observers = new ArrayList<>();
+
+    // ----- Observer: the subscription mechanism -----
+
+    public void subscribe(HotelObserver observer) {
+        observers.add(observer);
+    }
+
+    public void unsubscribe(HotelObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyObservers(Request request, RequestEvent event) {
+        for (HotelObserver observer : observers) {
+            observer.onRequestEvent(request, event);
+        }
+    }
+
+    // ----- Rooms, workers, bookings -----
 
     public void addRoom(Room room) {
         rooms.add(room);
@@ -29,10 +49,6 @@ public class Hotel {
 
     public List<Booking> getBookings() {
         return Collections.unmodifiableList(bookings);
-    }
-
-    public List<Request> getRequests() {
-        return Collections.unmodifiableList(requests);
     }
 
     public boolean isRoomFree(Room room, LocalDate checkIn, LocalDate checkOut) {
@@ -64,8 +80,27 @@ public class Hotel {
         bookings.add(booking);
         return booking;
     }
+    // ----- Requests (each change notifies the subscribers) -----
+
+    public List<Request> getRequests() {
+        return Collections.unmodifiableList(requests);
+    }
 
     public void addRequest(Request request) {
         requests.add(request);
+        notifyObservers(request, RequestEvent.CREATED);
+    }
+
+    public void assignRequest(Request request, Worker worker, LocalDateTime when) {
+        if (!worker.isOnShift(when)) {
+            throw new IllegalStateException("Worker " + worker.getName() + " is not on shift");
+        }
+        request.assignTo(worker);
+        notifyObservers(request, RequestEvent.ASSIGNED);
+    }
+
+    public void completeRequest(Request request) {
+        request.markAsDone();
+        notifyObservers(request, RequestEvent.DONE);
     }
 }

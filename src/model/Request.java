@@ -22,12 +22,12 @@ public abstract class Request {
     public RequestStatus getStatus() { return status; }
     public Worker getAssignedWorker() { return assignedWorker; }
 
-    public void assignTo(Worker worker) {
+    void assignTo(Worker worker) {
         this.assignedWorker = worker;
         this.status = RequestStatus.ASSIGNED;
     }
 
-    public void markAsDone() {
+    void markAsDone() {
         if (assignedWorker == null) {
             throw new IllegalStateException("A request must be assigned before it can be done");
         }
