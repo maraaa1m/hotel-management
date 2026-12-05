@@ -1,11 +1,14 @@
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.Map;
 
 import controller.BookingController;
 import controller.PaymentController;
 import controller.RequestController;
 import controller.ShiftController;
 import external.ExternalPaymentGateway;
+import log.ActivityLogger;
 import model.Cleaner;
 import model.Guest;
 import model.Hotel;
@@ -43,9 +46,6 @@ public class Main {
             waiter.addShift(new Shift(waiter, day, LocalTime.of(12, 0), LocalTime.of(22, 0)));
         }
 
-        String name = ConsoleHelper.readLine("Your name (guest): ");
-        Guest guest = new Guest(name, "n/a");
-
         // ----- Controllers -----
         BookingController bookingController = new BookingController(hotel);
         PaymentController paymentController = new PaymentController(
@@ -53,29 +53,47 @@ public class Main {
         ShiftController shiftController = new ShiftController();
         RequestController requestController = new RequestController(hotel);
 
-        // ----- Views -----
-        GuestView guestView = new GuestView(guest, bookingController, paymentController, requestController);
+        // ----- Views for the staff -----
         WorkerView cleanerView = new WorkerView(cleaner, shiftController, requestController);
         WorkerView waiterView = new WorkerView(waiter, shiftController, requestController);
         ManagerView managerView = new ManagerView(manager, requestController);
 
-        // ----- Observer: the Views subscribe to the Hotel -----
-        hotel.subscribe(guestView);
+        // ----- Observer: subscribers of different kinds join the Hotel -----
         hotel.subscribe(cleanerView);
         hotel.subscribe(waiterView);
         hotel.subscribe(managerView);
+        hotel.subscribe(new ActivityLogger("activity.log"));
+
+        // Guests are not known in advance: each new guest gets a View and subscribes at login.
+        Map<String, GuestView> guestViews = new HashMap<>();
 
         boolean running = true;
         while (running) {
             System.out.println("\n=== Hotel Management ===");
-            System.out.println("1. Guest (" + guest.getName() + ")");
+            System.out.println("1. Guest (log in with a name)");
             System.out.println("2. Cleaner (Amine)");
             System.out.println("3. Room service (Sara)");
             System.out.println("4. Manager (Karim)");
             System.out.println("0. Exit");
-            int choice = ConsoleHelper.readInt("Who are you? ");
+            int choice = ConsoleHelper.readInt("Choose a number: ");
             switch (choice) {
-                case 1 -> guestView.show();
+                case 1 -> {
+                    String name = ConsoleHelper.readLine("Guest name: ");
+                    if (name.isEmpty()) {
+                        System.out.println("A name is required.");
+                        break;
+                    }
+                    String key = name.toLowerCase();
+                    GuestView view = guestViews.get(key);
+                    if (view == null) {
+                        Guest guest = new Guest(name, "n/a");
+                        view = new GuestView(guest, bookingController, paymentController, requestController);
+                        hotel.subscribe(view);
+                        guestViews.put(key, view);
+                        System.out.println("New guest registered: " + name);
+                    }
+                    view.show();
+                }
                 case 2 -> cleanerView.show();
                 case 3 -> waiterView.show();
                 case 4 -> managerView.show();
