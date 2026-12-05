@@ -7,6 +7,7 @@ import controller.BookingController;
 import controller.PaymentController;
 import controller.RequestController;
 import controller.ShiftController;
+import controller.PricingController;
 import external.ExternalPaymentGateway;
 import log.ActivityLogger;
 import model.Cleaner;
@@ -56,7 +57,8 @@ public class Main {
         // ----- Views for the staff -----
         WorkerView cleanerView = new WorkerView(cleaner, shiftController, requestController);
         WorkerView waiterView = new WorkerView(waiter, shiftController, requestController);
-        ManagerView managerView = new ManagerView(manager, requestController);
+        PricingController pricingController = new PricingController(hotel);
+        ManagerView managerView = new ManagerView(manager, requestController, pricingController);
 
         // ----- Observer: subscribers of different kinds join the Hotel -----
         hotel.subscribe(cleanerView);

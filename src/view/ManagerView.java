@@ -2,6 +2,7 @@ package view;
 
 import java.util.List;
 
+import controller.PricingController;
 import controller.RequestController;
 import model.HotelObserver;
 import model.Manager;
@@ -12,10 +13,13 @@ import model.Worker;
 public class ManagerView implements HotelObserver {
     private Manager manager;
     private RequestController requestController;
+    private PricingController pricingController;
 
-    public ManagerView(Manager manager, RequestController requestController) {
+    public ManagerView(Manager manager, RequestController requestController,
+                       PricingController pricingController) {
         this.manager = manager;
         this.requestController = requestController;
+        this.pricingController = pricingController;
     }
 
     public void show() {
@@ -24,12 +28,14 @@ public class ManagerView implements HotelObserver {
             System.out.println("\n--- Manager menu (" + manager.getName() + ") ---");
             System.out.println("1. Pending requests");
             System.out.println("2. Assign a request to a worker");
+            System.out.println("3. Change the pricing rule");
             System.out.println("0. Back");
             int choice = ConsoleHelper.readInt("Choice: ");
             try {
                 switch (choice) {
                     case 1 -> showPending();
                     case 2 -> assignRequest();
+                    case 3 -> changePricing();
                     case 0 -> running = false;
                     default -> System.out.println("Unknown choice.");
                 }
@@ -77,6 +83,24 @@ public class ManagerView implements HotelObserver {
 
         requestController.assign(pending.get(requestIndex), workers.get(workerIndex));
         System.out.println("Request assigned.");
+    }
+
+    private void changePricing() {
+        System.out.println("Current rule: " + pricingController.getCurrentRule());
+        System.out.println("1. Standard");
+        System.out.println("2. Weekend rate");
+        System.out.println("3. Long stay");
+        int choice = ConsoleHelper.readInt("New rule: ");
+        switch (choice) {
+            case 1 -> pricingController.useStandard();
+            case 2 -> pricingController.useWeekend();
+            case 3 -> pricingController.useLongStay();
+            default -> {
+                System.out.println("Invalid choice.");
+                return;
+            }
+        }
+        System.out.println("Pricing rule is now: " + pricingController.getCurrentRule());
     }
 
     // Observer: the manager is told about new and completed requests.

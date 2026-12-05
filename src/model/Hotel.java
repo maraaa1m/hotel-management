@@ -12,6 +12,7 @@ public class Hotel {
     private List<Booking> bookings = new ArrayList<>();
     private List<Request> requests = new ArrayList<>();
     private List<HotelObserver> observers = new ArrayList<>();
+    private PricingStrategy pricingStrategy = new StandardPricing();
 
     // ----- Observer: the subscription mechanism -----
 
@@ -30,7 +31,13 @@ public class Hotel {
     }
 
     // ----- Rooms, workers, bookings -----
+    public void setPricingStrategy(PricingStrategy pricingStrategy) {
+        this.pricingStrategy = pricingStrategy;
+    }
 
+    public PricingStrategy getPricingStrategy() {
+        return pricingStrategy;
+    }
     public void addRoom(Room room) {
         rooms.add(room);
     }
@@ -76,7 +83,7 @@ public class Hotel {
         if (!isRoomFree(room, checkIn, checkOut)) {
             throw new IllegalStateException("Room " + room.getNumber() + " is not free on these dates");
         }
-        Booking booking = new Booking(guest, room, checkIn, checkOut);
+        Booking booking = new Booking(guest, room, checkIn, checkOut, pricingStrategy);
         bookings.add(booking);
         return booking;
     }
