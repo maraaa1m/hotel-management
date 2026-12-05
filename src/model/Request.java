@@ -6,32 +6,40 @@ public abstract class Request {
     private Guest guest;
     private Room room;
     private LocalDateTime time;
-    private RequestStatus status;
     private Worker assignedWorker;
+    private RequestState state = new PendingState();
 
     public Request(Guest guest, Room room) {
         this.guest = guest;
         this.room = room;
         this.time = LocalDateTime.now();
-        this.status = RequestStatus.PENDING;
     }
 
     public Guest getGuest() { return guest; }
     public Room getRoom() { return room; }
     public LocalDateTime getTime() { return time; }
-    public RequestStatus getStatus() { return status; }
     public Worker getAssignedWorker() { return assignedWorker; }
 
+    public RequestStatus getStatus() {
+        return state.getStatus();
+    }
+
+    // The request no longer checks its own status: it delegates to its current state.
     void assignTo(Worker worker) {
-        this.assignedWorker = worker;
-        this.status = RequestStatus.ASSIGNED;
+        state.assign(this, worker);
     }
 
     void markAsDone() {
-        if (assignedWorker == null) {
-            throw new IllegalStateException("A request must be assigned before it can be done");
-        }
-        this.status = RequestStatus.DONE;
+        state.complete(this);
+    }
+
+    // Used only by the states, which live in the same package.
+    void setState(RequestState state) {
+        this.state = state;
+    }
+
+    void setAssignedWorker(Worker worker) {
+        this.assignedWorker = worker;
     }
 
     public abstract double getCost();
